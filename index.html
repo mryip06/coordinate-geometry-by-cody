@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>坐標幾何互動練習與測驗 | Coordinate Geometry Interactive Quiz</title>
+  
+  <!-- KaTeX 數學公式渲染 CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --success-text: #15803d;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --danger-text: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 20px 15px; display: flex; justify-content: center; line-height: 1.6; }
+    .container { width: 100%; max-width: 860px; }
+
+    /* 頂部標題 */
+    .header { text-align: center; margin-bottom: 25px; }
+    .header h1 { font-size: 1.9rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+    .header p { color: var(--text-muted); font-size: 1rem; }
+
+    /* 第一頁：設定與開始卡片 */
+    .start-card { background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); padding: 35px 25px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05); text-align: center; margin-top: 15px; }
+    .start-title { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+    .control-row { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin: 25px 0; }
+    .selector-card-box { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; max-width: 320px; }
+    .selector-card-box label { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    
+    /* 單選卡片按鈕 (無下拉選單) */
+    .option-cards { display: flex; gap: 12px; width: 100%; }
+    .option-card { flex: 1; padding: 12px; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; text-align: center; background: #fff; }
+    .option-card.active { border-color: var(--primary); background-color: #eff6ff; font-weight: 700; }
+    .option-card-title { font-size: 0.95rem; color: var(--text); margin-bottom: 4px; }
+    .option-card-desc { font-size: 0.75rem; color: var(--text-muted); }
+
+    .start-btn { background-color: var(--primary); color: #ffffff; font-size: 1.1rem; font-weight: 700; padding: 14px 45px; border-radius: 8px; border: none; cursor: pointer; transition: background-color 0.2s, transform 0.1s; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px -1px rgb(37 99 235 / 0.2); margin-top: 15px; }
+    .start-btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+    .topic-tag { display: inline-block; margin-top: 20px; background: #eff6ff; color: var(--primary); padding: 6px 16px; border-radius: 20px; font-size: 0.88rem; font-weight: 700; }
+
+    /* 完整算式指南卡片 */
+    .guide-box { background-color: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 25px 0; text-align: left; }
+    .guide-title { font-weight: 800; font-size: 1.05rem; color: #1e293b; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .guide-p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+    .guide-rule-alert { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 0.85rem; font-weight: 600; color: #92400e; margin-bottom: 15px; }
+    .guide-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: #fff; border-radius: 6px; overflow: hidden; }
+    .guide-table th, .guide-table td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+    .guide-table th { background-color: #f1f5f9; font-weight: 700; color: #334155; }
+    .guide-table td code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; color: #d97706; font-weight: bold; }
+
+    /* 第二頁：作答介面狀態列 */
+    #quiz-screen { display: none; }
+    .status-bar { position: sticky; top: 10px; z-index: 100; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    .status-item { font-weight: 700; font-size: 0.95rem; }
+    .timer-badge { color: var(--primary); font-family: monospace; font-size: 1.05rem; }
+
+    /* 題組區塊分類標題 */
+    .section-title { font-size: 1.25rem; font-weight: 800; color: #1e293b; margin: 30px 0 15px 0; padding-bottom: 6px; border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 8px; }
+
+    /* 題目卡片 */
+    .question-card { background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02); }
+    .q-header { font-weight: 800; font-size: 1.05rem; color: #0f172a; margin-bottom: 12px; }
+    .scenario-header { background-color: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; font-size: 0.95rem; font-weight: 600; color: #334155; }
+    
+    /* 幾何 SVG 畫布容器 (Q26-Q30) */
+    .svg-container { width: 100%; max-width: 420px; margin: 15px auto; display: block; border: 1px solid #f1f5f9; border-radius: 8px; background-color: #fff; }
+
+    .sub-part-container { border-top: 1px dashed var(--border); padding-top: 15px; margin-top: 15px; }
+    .sub-part-prompt { font-size: 0.95rem; font-weight: 500; margin-bottom: 10px; color: #334155; }
+
+    /* 輸入列與按鈕 */
+    .input-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .input-row input[type="text"] { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.95rem; outline: none; width: 220px; transition: border-color 0.2s; }
+    .input-row input[type="text"]:focus { border-color: var(--primary); }
+    .input-row input[type="text"]:disabled { background-color: #f1f5f9; color: #64748b; cursor: not-allowed; }
+
+    .check-btn { background-color: var(--primary); color: #ffffff; padding: 9px 18px; border-radius: 8px; border: none; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background-color 0.2s; }
+    .check-btn:hover { background-color: var(--primary-hover); }
+    .check-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* 反饋提示與步驟解析 */
+    .feedback { padding: 8px 12px; border-radius: 6px; font-weight: 700; font-size: 0.9rem; margin-top: 10px; display: none; }
+    .feedback.correct { background-color: var(--success-bg); color: var(--success-text); display: block; }
+    .feedback.incorrect { background-color: var(--danger-bg); color: var(--danger-text); display: block; }
+
+    .steps-box { background-color: #f1f5f9; border-left: 3px solid #cbd5e1; padding: 12px 14px; border-radius: 0 6px 6px 0; font-size: 0.88rem; color: #334155; display: none; margin-top: 12px; line-height: 1.5; }
+    .steps-title { font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+
+    /* 總結算提交按鈕 */
+    .finish-section { text-align: center; margin: 40px 0 60px 0; }
+    #finish-btn { background-color: #059669; color: white; font-size: 1.15rem; font-weight: 700; padding: 14px 45px; border-radius: 10px; border: none; cursor: pointer; transition: background-color 0.2s; width: 100%; max-width: 320px; }
+    #finish-btn:hover:not(:disabled) { background-color: #047857; }
+    #finish-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* 評分成績橫幅 */
+    #score-banner { display: none; padding: 22px; border-radius: 12px; text-align: center; margin-bottom: 25px; font-size: 1.2rem; font-weight: 800; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05); }
+    .banner-good { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .banner-nice { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .banner-ok { background-color: #fef9c3; color: #a16207; border: 1px solid #fef08a; }
+    .banner-try { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    .restart-btn { background-color: #1e293b; color: #ffffff; border: none; border-radius: 8px; padding: 10px 22px; font-size: 0.95rem; font-weight: 700; margin-top: 14px; cursor: pointer; transition: background-color 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    .restart-btn:hover { background-color: #0f172a; }
+
+    @media (max-width: 600px) {
+      .option-cards { flex-direction: column; }
+      .input-row input[type="text"] { width: 100%; }
+      .check-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1 id="ui-title">坐標幾何互動練習與測驗</h1>
+    <p id="ui-subtitle">主題：坐標概念及直線方程 I — 距離、斜率、傾角、平行、垂直</p>
+  </div>
+
+  <!-- 第 1 頁：開始設定頁 -->
+  <div id="start-screen" class="start-card">
+    <div class="start-title" id="lbl-start-title">設定您的練習環境</div>
+    
+    <div class="control-row">
+      <!-- 語言選擇卡片 -->
+      <div class="selector-card-box">
+        <label id="lbl-lang-label">介面語言 / Language</label>
+        <div class="option-cards">
+          <div class="option-card active" id="lang-card-zh" onclick="selectLang('zh')">
+            <div class="option-card-title">繁體中文</div>
+            <div class="option-card-desc">預設中文介面</div>
+          </div>
+          <div class="option-card" id="lang-card-en" onclick="selectLang('en')">
+            <div class="option-card-title">English</div>
+            <div class="option-card-desc">Bilingual English</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模式選擇卡片 -->
+      <div class="selector-card-box">
+        <label id="lbl-mode-label">練習模式 / Interaction Mode</label>
+        <div class="option-cards">
+          <div class="option-card active" id="mode-card-quiz" onclick="selectMode('quiz')">
+            <div class="option-card-title" id="opt-quiz-title">測驗模式</div>
+            <div class="option-card-desc" id="opt-quiz-desc">完成後統一交卷並給予評分</div>
+          </div>
+          <div class="option-card" id="mode-card-exercise" onclick="selectMode('exercise')">
+            <div class="option-card-title" id="opt-ex-title">練習模式</div>
+            <div class="option-card-desc" id="opt-ex-desc">即時核對作答並呈現步驟詳解</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 完整全功能算式輸入指南 (Comprehensive Formula Input Guide) -->
+    <div class="guide-box">
+      <div class="guide-title">
+        <span>🧮</span><span id="guide-box-title">算式輸入指南 / Expression Input Guide</span>
+      </div>
+      <p class="guide-p" id="guide-box-p">
+        學生可直接輸入純數字，亦可自由輸入各種數學算式進行作答（系統將自動進行數值解析）。系統對四捨五入至兩位小數或精確根式／三角函數式均給予滿分！
+      </p>
+      <div class="guide-rule-alert" id="guide-rule-alert">
+        ⚠️ <strong>重要作答規則：</strong> 請勿輸入等號 <code>=</code> 或單位符號（例如 <code>cm</code>、<code>°</code>、<code>度</code>、<code>km</code>）。請只填寫純數值或數學算式。
+      </div>
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th id="guide-th-operation">數學運算類別 / Operation</th>
+            <th id="guide-th-symbol">支援符號 / Symbol</th>
+            <th id="guide-th-example">學生輸入範例 / Example</th>
+            <th id="guide-th-result">系統解析結果 / Evaluated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>加法 (Addition)</td><td><code>+</code></td><td><code>10 + 3</code></td><td>13</td></tr>
+          <tr><td>減法與負號 (Subtraction / Negative)</td><td><code>-</code></td><td><code>15 - 2</code> 或 <code>-8</code></td><td>13 或 -8</td></tr>
+          <tr><td>乘法 (Multiplication)</td><td><code>*</code> 或 <code>×</code></td><td><code>6 * 2 + 1</code></td><td>13</td></tr>
+          <tr><td>除法與分數 (Division / Fraction)</td><td><code>/</code> 或 <code>÷</code></td><td><code>-2 / 3</code> 或 <code>26 / 2</code></td><td>-0.666... 或 13</td></tr>
+          <tr><td>運算優先順序括號 (Parentheses)</td><td><code>( )</code></td><td><code>(5 + 8) * 1</code></td><td>13</td></tr>
+          <tr><td>平方根 (Square Root)</td><td><code>sqrt(x)</code></td><td><code>sqrt(72)</code> 或 <code>sqrt(65)</code></td><td>8.485... 或 8.062...</td></tr>
+          <tr><td>乘方 / 次方 (Power)</td><td><code>^</code></td><td><code>12^2 + 5^2</code></td><td>169</td></tr>
+          <tr><td>正切函數 (Tangent - 角度制)</td><td><code>tan(x)</code></td><td><code>tan(45)</code> 或 <code>tan(60)</code></td><td>1 或 1.732...</td></tr>
+          <tr><td>反正切求傾角 (Arctangent - 輸出角度)</td><td><code>atan(x)</code></td><td><code>atan(1)</code> 或 <code>atan(7/3)</code></td><td>45 或 66.80...</td></tr>
+          <tr><td>百分號運算 (Percentage - 除以100)</td><td><code>%</code></td><td><code>50% * 26</code></td><td>13</td></tr>
+          <tr><td>階乘運算 (Factorial)</td><td><code>!</code></td><td><code>3! + 7</code></td><td>13</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <button class="start-btn" id="start-btn" onclick="startQuiz()">
+        <span id="lbl-start-btn-text">開始挑戰 ➔</span>
+      </button>
+    </div>
+    <div class="topic-tag" id="ui-topic">課題：坐標幾何 (Coordinate Geometry I)</div>
+  </div>
+
+  <!-- 第 2 頁：互動測驗介面 -->
+  <div id="quiz-screen">
+    <div class="status-bar">
+      <div class="status-item" id="progress-display">進度: 0 / 38 已答</div>
+      <div class="status-badge" id="mode-badge" style="background-color: var(--primary); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.8rem;">測驗模式</div>
+      <div class="status-item timer-badge" id="timer-display">時間: 0秒</div>
+    </div>
+
+    <!-- 成績評分顯示區 -->
+    <div id="score-banner"></div>
+
+    <!-- 題目列表動態容器 -->
+    <div id="questions-wrapper"></div>
+
+    <div class="finish-section">
+      <button id="finish-btn" onclick="finishQuiz()">提交所有答案</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ----------------------------------------------------
+     1. 安全正確解答資料庫 (集中防篡改存儲)
+     ---------------------------------------------------- */
+  const quizAnswers = {
+    // 25 Short Questions
+    1: "13", 2: "8.49", 3: "8", 4: "30", 5: "1.5",
+    6: "2", 7: "2", 8: "12", 9: "0.375", 10: "-8",
+    11: "45", 12: "-1", 13: "66.8", 14: "1.73", 15: "6",
+    16: "1", 17: "-8", 18: "1.5", 19: "3", 20: "1",
+    21: "-0.4", 22: "-0.5", 23: "10", 24: "-0.83", 25: "-8.25",
+    // 5 Structural Questions (共 13 個計分子題，總計 38 個評分點)
+    "26a": "26", "26b": "36", "26c": "0.67", "26d": "43.27",
+    "27a": "-2", "27b": "26.57", "27c": "15",
+    "28a": "2", "28b": "-0.67", "28c": "1", "28d": "8.06",
+    "29a": "13", "29b": "-12", "29c": "126",
+    "30a": "45", "30b": "1", "30c": "12", "30d": "0"
+  };
+
+  const totalPoints = 38;
+  const questionKeys = [
+    "1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25",
+    "26a","26b","26c","26d",
+    "27a","27b","27c",
+    "28a","28b","28c","28d",
+    "29a","29b","29c",
+    "30a","30b","30c","30d"
+  ];
+
+  /* ----------------------------------------------------
+     2. 雙語國際化字典 (Bilingual Translation Dictionary)
+     ---------------------------------------------------- */
+  const i18n = {
+    zh: {
+      title: "坐標幾何互動練習與測驗",
+      subtitle: "主題：坐標概念及直線方程 I — 距離、斜率、傾角、平行、垂直",
+      langLabel: "介面語言 / Language",
+      modeLabel: "練習模式 / Interaction Mode",
+      startTitle: "設定您的練習環境",
+      quizModeTitle: "測驗模式",
+      quizModeDesc: "完成後統一交卷並給予評分",
+      exModeTitle: "練習模式",
+      exModeDesc: "即時核對作答並呈現步驟詳解",
+      startBtn: "開始挑戰 ➔",
+      topicLabel: "課題：坐標幾何 (Coordinate Geometry I)",
+      progressLabel: "進度",
+      timeLabel: "時間",
+      secLabel: "秒",
+      answeredText: "已答",
+      submitSingle: "核對作答",
+      finishBtnQuiz: "提交所有答案",
+      finishBtnEx: "完成練習並查看總評",
+      correct: "✓ 答對了！(+1 分)",
+      incorrect: "✗ 答錯了，請觀看解題步驟。",
+      stepsLabel: "詳細解題步驟：",
+      placeholderText: "輸入答案",
+      emptyAlert: "請先輸入您的答案再提交！",
+      restartText: "重新挑戰 🔄",
+      guideTitle: "算式輸入指南 / Expression Input Guide",
+      guideP: "學生可直接輸入純數字，亦可自由輸入各種數學算式進行作答（系統將自動進行數值解析）。系統對四捨五入至兩位小數或精確根式／三角函數式均給予滿分！",
+      guideAlert: "⚠️ 重要作答規則： 請勿輸入等號 = 或單位符號（例如 cm、°、度、km）。請只填寫純數值或數學算式。",
+      thOp: "數學運算類別 / Operation",
+      thSy: "支援符號 / Symbol",
+      thEx: "學生輸入範例 / Example",
+      thRe: "系統解析結果 / Evaluated",
+      grades: { good: "優秀 🌟", nice: "很好 👍", ok: "一般 👌", tryAgain: "再試一次 💪" },
+      sections: {
+        dist: "第一部分：兩點之間的距離 (Distance between 2 points)",
+        slope: "第二部分：兩點的斜率 (Slope of two points)",
+        inc: "第三部分：直線的傾角 (Inclination of a line)",
+        para: "第四部分：平行線的斜率 (Slope of parallel lines)",
+        perp: "第五部分：垂直線的斜率 (Slope of perpendicular lines)",
+        struct: "第六部分：綜合結構化挑戰題 (Structural Multi-Part Questions)"
+      },
+      q: {
+        1: { title: "1. 兩點的距離", prompt: "求點 \\(A(1, -1)\\) 與點 \\(B(13, -6)\\) 之間的距離。", label: "距離 = ", steps: "代入兩點距離公式：<br>\\(d = \\sqrt{(13 - 1)^2 + (-6 - (-1))^2} = \\sqrt{12^2 + (-5)^2} = \\sqrt{144 + 25} = \\sqrt{169} = 13\\)。" },
+        2: { title: "2. 兩點的距離", prompt: "求點 \\(A(-3, 4)\\) 與點 \\(B(3, -2)\\) 之間的距離。*(以最簡根式或小數表示)*", label: "距離 = ", steps: "代入兩點距離公式：<br>\\(d = \\sqrt{(3 - (-3))^2 + (-2 - 4)^2} = \\sqrt{6^2 + (-6)^2} = \\sqrt{36 + 36} = \\sqrt{72} = 6\\sqrt{2} \\approx 8.49\\)。" },
+        3: { title: "3. 兩點的距離", prompt: "已知點 \\(P(k, 3)\\) 與點 \\(Q(2, -5)\\) 之間的距離為 \\(10\\)，且 \\(k > 0\\)，求 \\(k\\) 的值。", label: "k = ", steps: "代入距離公式：<br>\\((k - 2)^2 + (-5 - 3)^2 = 10^2 \\implies (k - 2)^2 + (-8)^2 = 100 \\implies (k - 2)^2 + 64 = 100 \\implies (k - 2)^2 = 36\\)。<br>由於 \\(k > 0\\)，得 \\(k - 2 = 6 \\implies k = 8\\)。" },
+        4: { title: "4. 三角形周界", prompt: "在直角坐標平面上，\\(O(0, 0)\\)、\\(A(0, 12)\\) 及 \\(B(5, 0)\\) 為 \\(\\triangle OAB\\) 的頂點。求 \\(\\triangle OAB\\) 的周界。", label: "周界 = ", steps: "1. 兩股長度：\\(OA = 12\\)、\\(OB = 5\\)。<br>2. 斜邊長度 \\(AB = \\sqrt{(5-0)^2 + (0-12)^2} = \\sqrt{25 + 144} = 13\\)。<br>3. 周界 \\(= 12 + 5 + 13 = 30\\)。" },
+        5: { title: "5. 坐標等距點", prompt: "點 \\(P(0, y)\\) 位於 \\(y\\) 軸上，且與 \\(A(-4, 1)\\) 及 \\(B(2, 5)\\) 等距。求 \\(y\\) 的值。", label: "y = ", steps: "1. 設定距離平方相等：\\(PA^2 = PB^2 \\implies (0 - (-4))^2 + (y - 1)^2 = (0 - 2)^2 + (y - 5)^2\\)。<br>2. 展開方程：\\(16 + y^2 - 2y + 1 = 4 + y^2 - 10y + 25 \\implies 17 - 2y = 29 - 10y\\)。<br>3. 移項化簡：\\(8y = 12 \\implies y = 1.5\\)。" },
+        6: { title: "6. 直線的斜率", prompt: "求通過點 \\(C(-6, 1)\\) 及點 \\(D(-1, 11)\\) 的直線斜率。", label: "斜率 = ", steps: "代入斜率公式：<br>\\(m = \\frac{11 - 1}{-1 - (-6)} = \\frac{10}{5} = 2\\)。" },
+        7: { title: "7. 直線的斜率", prompt: "已知通過 \\(A(1, 3k)\\) 和 \\(B(2k + 3, -2)\\) 的直線斜率為 \\(-\\frac{4}{3}\\)，求 \\(k\\) 的值。", label: "k = ", steps: "1. 代入斜率公式：\\(m = \\frac{-2 - 3k}{(2k+3) - 1} = \\frac{-2 - 3k}{2k + 2} = -\\frac{4}{3}\\)。<br>2. 交叉相乘：\\(3(-2 - 3k) = -4(2k + 2) \\implies -6 - 9k = -8k - 8\\)。<br>3. 解得 \\(k = 2\\)。" },
+        8: { title: "8. 三點共線", prompt: "若三點 \\(R(4, -2)\\)、\\(S(-12, 2)\\) 及 \\(T(k, -4)\\) 共線（Collinear），求 \\(k\\) 的值。", label: "k = ", steps: "1. 計算斜率 \\(m_{RS} = \\frac{2 - (-2)}{-12 - 4} = \\frac{4}{-16} = -\\frac{1}{4}\\)。<br>2. 因共線，\\(m_{ST} = m_{RS} \\implies \\frac{-4 - 2}{k - (-12)} = -\\frac{1}{4} \\implies \\frac{-6}{k + 12} = -\\frac{1}{4}\\)。<br>3. 解得 \\(k + 12 = 24 \\implies k = 12\\)。" },
+        9: { title: "9. 斜率比較及運算", prompt: "直線 \\(L_1\\) 通過 \\((4, -4)\\) 及 \\((20, -6)\\)；直線 \\(L_2\\) 通過 \\((-6, -10)\\) 及 \\((14, -20)\\)。計算斜率之差 \\((m_1 - m_2)\\)的值。", label: "斜率差 = ", steps: "1. 計算 \\(m_1 = \\frac{-6 - (-4)}{20 - 4} = \\frac{-2}{16} = -0.125\\)。<br>2. 計算 \\(m_2 = \\frac{-20 - (-10)}{14 - (-6)} = \\frac{-10}{20} = -0.5\\)。<br>3. 差值 \\(m_1 - m_2 = -0.125 - (-0.5) = 0.375\\)（即 \\(\\frac{3}{8}\\)）。" },
+        10: { title: "10. 斜率與坐標軸交點", prompt: "直線 \\(L\\) 的斜率是 \\(-2\\) 且通過 \\(P(2, -12)\\)。若 \\(L\\) 與 \\(y\\) 軸相交於 \\((0, c)\\)，求 \\(c\\) 的值。", label: "c = ", steps: "代入斜率公式：<br>\\(m = \\frac{-12 - c}{2 - 0} = -2 \\implies -12 - c = -4 \\implies c = -8\\)。" },
+        11: { title: "11. 直線的傾角", prompt: "若直線的斜率為 \\(1\\)，求該直線的傾角 \\(\\theta\\)（以度數表示）。", label: "傾角 = ", unit: "°", steps: "根據關係式 \\(m = \\tan \\theta\\)：<br>\\(\\tan \\theta = 1 \\implies \\theta = 45^\\circ\\)。" },
+        12: { title: "12. 直線的傾角", prompt: "若直線的傾角為 \\(135^\\circ\\)，求該直線的斜率。", label: "斜率 = ", steps: "根據關係式 \\(m = \\tan \\theta\\)：<br>\\(m = \\tan 135^\\circ = -1\\)。" },
+        13: { title: "13. 兩點與傾角", prompt: "直線 \\(L\\) 通過 \\(C(-5, -8)\\) 和 \\(D(-2, -1)\\)。求 \\(L\\) 的傾角 \\(\\theta\\)（準確至二位小數）。", label: "傾角 = ", unit: "°", steps: "1. 先求斜率 \\(m = \\frac{-1 - (-8)}{-2 - (-5)} = \\frac{7}{3}\\)。<br>2. 計算傾角：\\(\\tan \\theta = \\frac{7}{3} \\implies \\theta = \\tan^{-1}\\left(\\frac{7}{3}\\right) \\approx 66.80^\\circ\\)。" },
+        14: { title: "14. 直線的傾角", prompt: "若直線的傾角為 \\(60^\\circ\\)，求其斜率。*(可輸入根式或小數)*", label: "斜率 = ", steps: "根據關係式 \\(m = \\tan 60^\\circ\\)：<br>\\(m = \\sqrt{3} \\approx 1.73\\)。" },
+        15: { title: "15. 傾角逆求未知數", prompt: "通過 \\(A(2, k)\\) 與 \\(B(6, 10)\\) 的直線傾角為 \\(45^\\circ\\)。求 \\(k\\) 的值。", label: "k = ", steps: "1. 由傾角得斜率：\\(m = \\tan 45^\\circ = 1\\)。<br>2. 代入斜率公式：\\(\\frac{10 - k}{6 - 2} = 1 \\implies \\frac{10 - k}{4} = 1 \\implies 10 - k = 4 \\implies k = 6\\)。" },
+        16: { title: "16. 平行線的斜率", prompt: "直線 \\(L_1\\) 通過 \\((2, 6)\\) 及 \\((-6, -2)\\)。若直線 \\(L_2\\) 平行於 \\(L_1\\)，求 \\(L_2\\) 的斜率。", label: "斜率 = ", steps: "1. 計算 \\(m_1 = \\frac{6 - (-2)}{2 - (-6)} = \\frac{8}{8} = 1\\)。<br>2. 由於兩平行線斜率相等，故 \\(m_2 = m_1 = 1\\)。" },
+        17: { title: "17. 平行線求坐標", prompt: "直線 \\(L_2\\) 通過 \\(C(-4, 10)\\) 和 \\(D(-14, -10)\\)。若 \\(L_1 \\parallel L_2\\) 且 \\(L_1\\) 通過 \\(B(10, 12)\\) 及 \\(A(0, a)\\)，求 \\(a\\) 的值。", label: "a = ", steps: "1. 計算 \\(m_2 = \\frac{10 - (-10)}{-4 - (-14)} = \\frac{20}{10} = 2\\)。<br>2. 由於 \\(L_1 \\parallel L_2\\)，故 \\(m_1 = m_2 = 2 \\implies \\frac{12 - a}{10 - 0} = 2\\)。<br>3. 解得：\\(12 - a = 20 \\implies a = -8\\)。" },
+        18: { title: "18. 平行四邊形與斜率", prompt: "四邊形 \\(OBCD\\) 的頂點為 \\(O(0, 0)\\)、\\(B(4, 6)\\)、\\(C(12, 2)\\) 及 \\(D(8, -4)\\)。求邊 \\(OB\\) 的斜率。", label: "斜率 = ", steps: "代入斜率公式：<br>\\(m_{OB} = \\frac{6 - 0}{4 - 0} = 1.5\\)（或 \\(\\frac{3}{2}\\)）。" },
+        19: { title: "19. 平行線與未知數", prompt: "直線 \\(L_1\\) 通過 \\((3, k)\\) 及 \\((7, 11)\\)；直線 \\(L_2\\) 通過 \\((-1, 2)\\) 及 \\((2, 8)\\)。若 \\(L_1 \\parallel L_2\\)，求 \\(k\\) 的值。", label: "k = ", steps: "1. 計算 \\(m_2 = \\frac{8 - 2}{2 - (-1)} = \\frac{6}{3} = 2\\)。<br>2. 因平行，\\(m_1 = m_2 = 2 \\implies \\frac{11 - k}{7 - 3} = 2 \\implies \\frac{11 - k}{4} = 2\\)。<br>3. 解得：\\(11 - k = 8 \\implies k = 3\\)。" },
+        20: { title: "20. 負斜率平行線", prompt: "點 \\(A(-2, 6)\\) 及 \\(B(4, -2)\\) 位於直線 \\(L_1\\) 上。若 \\(L_2 \\parallel L_1\\) 且通過 \\((0, 5)\\) 及 \\((3, y)\\)，求 \\(y\\) 的值。", label: "y = ", steps: "1. 計算 \\(m_1 = \\frac{-2 - 6}{4 - (-2)} = \\frac{-8}{6} = -\\frac{4}{3}\\)。<br>2. 因平行，\\(m_2 = m_1 \\implies \\frac{y - 5}{3 - 0} = -\\frac{4}{3} \\implies y - 5 = -4\\)。<br>3. 解得 \\(y = 1\\)。" },
+        21: { title: "21. 垂直線的斜率", prompt: "直線 \\(L_1\\) 的斜率為 \\(2.5\\)。若直線 \\(L_2\\) 垂直於 \\(L_1\\)，求 \\(L_2\\) 的斜率。", label: "斜率 = ", steps: "根據垂直關係 \\(m_1 \\times m_2 = -1\\)：<br>\\(2.5 \\times m_2 = -1 \\implies m_2 = -\\frac{1}{2.5} = -0.4\\)（或 \\(-\\frac{2}{5}\\)）。" },
+        22: { title: "22. 兩點垂直斜率", prompt: "直線 \\(L_1\\) 通過 \\((2, -6)\\) 及 \\((12, 14)\\)。若直線 \\(L_2 \\perp L_1\\)，求 \\(L_2\\) 的斜率。", label: "斜率 = ", steps: "1. 計算 \\(m_1 = \\frac{14 - (-6)}{12 - 2} = \\frac{20}{10} = 2\\)。<br>2. 因垂直，\\(m_2 = -\\frac{1}{m_1} = -0.5\\)（或 \\(-\\frac{1}{2}\\)）。" },
+        23: { title: "23. 垂直線相交截距", prompt: "直線 \\(L_1\\) 通過 \\(C(2, -6)\\) 和 \\(D(12, 14)\\)。直線 \\(L_2\\) 與 \\(y\\) 軸相交於 \\(A(0, a)\\)，且通過 \\(B(12, 4)\\)。已知 \\(L_1 \\perp L_2\\)，求 \\(a\\) 的值。", label: "a = ", steps: "1. 先求 \\(m_1 = \\frac{14 - (-6)}{12 - 2} = 2 \\implies m_2 = -\\frac{1}{2} = -0.5\\)。<br>2. 代入斜率公式：\\(\\frac{4 - a}{12 - 0} = -0.5 \\implies 4 - a = -6\\)。<br>3. 解得 \\(a = 10\\)。" },
+        24: { title: "24. 直角三角形斜率", prompt: "在 \\(\\triangle ABC\\) 中，\\(A(-6, -2)\\) 及 \\(B(4, 10)\\)。若 \\(\\angle ABC = 90^\\circ\\)，求直線 \\(BC\\) 的斜率。*(以小數表示，四捨五入至二位小數)*", label: "斜率 = ", steps: "1. 先求 \\(m_{AB} = \\frac{10 - (-2)}{4 - (-6)} = \\frac{12}{10} = 1.2\\)。<br>2. 因 \\(\\angle ABC = 90^\\circ\\)，故 \\(AB \\perp BC \\implies m_{BC} = -\\frac{1}{1.2} = -\\frac{5}{6} \\approx -0.83\\)。" },
+        25: { title: "25. 垂直與交點綜合", prompt: "直線 \\(L_1\\) 通過 \\(P(0, 8)\\) 並與直線 \\(L_2\\) 相交於 \\(Q(-7, 4)\\)。若 \\(L_1 \\perp L_2\\)，且 \\(L_2\\) 與 \\(y\\) 軸相交於 \\(R(0, y_R)\\)，求 \\(y_R\\) 的值。", label: "yR = ", steps: "1. 先求 \\(m_1 = \\frac{4 - 8}{-7 - 0} = \\frac{4}{7}\\)。<br>2. 因垂直，故 \\(m_2 = -\\frac{7}{4} = -1.75\\)。<br>3. 代入 \\(Q\\) 及 \\(R\\) 求 \\(y_R\\)：\\(\\frac{y_R - 4}{0 - (-7)} = -1.75 \\implies y_R - 4 = -12.25 \\implies y_R = -8.25\\)。" }
+      },
+      structs: {
+        26: {
+          title: "題目 26：菱形幾何結構與對角線性質 💎",
+          scenario: "情境背景：在直角坐標平面上，\\(O(0, 0)\\) 為原點，\\(C\\) 是正 \\(x\\) 軸上的一點。四邊形 \\(OABC\\) 是一個菱形（即四條邊長度相等：\\(OA = OC = CB = AB\\)）。已知頂點 \\(A\\) 的坐標為 \\((10, 24)\\)。",
+          a: "求線段 \\(OA\\) 的長度（即此菱形的邊長）。",
+          b: "由於 \\(C\\) 位於正 \\(x\\) 軸上且其長度滿足 \\(OC = OA\\)，由此求頂點 \\(B\\) 的 \\(x\\) 坐標。",
+          c: "求對角線 \\(OB\\) 的斜率。*(答案以小數表示，四捨五入至二位小數)*",
+          d: "求對角線 \\(OB\\) 的長度。*(答案四捨五入至二位小數)*",
+          aSteps: "代入兩點距離公式：\\(OA = \\sqrt{10^2 + 24^2} = \\sqrt{100 + 576} = \\sqrt{676} = 26\\)。",
+          bSteps: "由於 \\(OC = OA = 26\\)，且 \\(C\\) 位於正 \\(x\\) 軸上，故 \\(C\\) 的坐標為 \\((26, 0)\\)。<br>因為 \\(AB\\) 平行且等於 \\(OC\\)，故 \\(B\\) 的坐標為 \\((10 + 26, 24) = (36, 24)\\)。其 \\(x\\) 坐標為 \\(36\\)。",
+          cSteps: "已知 \\(O(0,0)\\) 及 \\(B(36, 24)\\)，代入斜率公式：\\(m_{OB} = \\frac{24 - 0}{36 - 0} = \\frac{2}{3} \\approx 0.67\\)。",
+          dSteps: "代入兩點距離公式：\\(OB = \\sqrt{36^2 + 24^2} = \\sqrt{1296 + 576} = \\sqrt{1872} \\approx 43.27\\)。"
+        },
+        27: {
+          title: "題目 27：直角三角形幾何判定、傾角與面積 📐",
+          scenario: "情境背景：在直角坐標平面上，三角形的頂點分別為 \\(A(2, 9)\\)、\\(B(5, 3)\\) 及 \\(C(1, 1)\\)。",
+          a: "求邊 \\(AB\\) 的斜率 \\(m_{AB}\\)。",
+          b: "求直線 \\(BC\\) 的傾角 \\(\\theta_{BC}\\)（以度數表示，準確至二位小數）。",
+          c: "已知 \\(\\angle ABC = 90^\\circ\\)，利用兩點距離公式求 \\(\\triangle ABC\\) 的面積。",
+          aSteps: "代入斜率公式：\\(m_{AB} = \\frac{3 - 9}{5 - 2} = \\frac{-6}{3} = -2\\)。",
+          bSteps: "先計算 \\(m_{BC} = \\frac{1 - 3}{1 - 5} = \\frac{-2}{-4} = 0.5\\)。由關係式 \\(\\tan \\theta_{BC} = 0.5\\) 得 \\(\\theta_{BC} = \\tan^{-1}(0.5) \\approx 26.57^\\circ\\)。",
+          cSteps: "1. 兩股長度：\\(AB = \\sqrt{(5-2)^2 + (3-9)^2} = \\sqrt{9+36} = \\sqrt{45}\\)；\\(BC = \\sqrt{(1-5)^2 + (1-3)^2} = \\sqrt{16+4} = \\sqrt{20}\\)。<br>2. 面積 \\(= \\frac{1}{2} \\times \\sqrt{45} \\times \\sqrt{20} = \\frac{1}{2} \\times \\sqrt{900} = \\frac{1}{2} \\times 30 = 15\\)。"
+        },
+        28: {
+          title: "題目 28：線段垂直平分線與軸交點 ✂️",
+          scenario: "情境背景：已知直角坐標平面上的兩點 \\(P(-6, -4)\\) 及 \\(Q(2, 8)\\)。直線 \\(L\\) 是線段 \\(PQ\\) 的垂直平分線（Perpendicular bisector）。",
+          a: "求線段 \\(PQ\\) 的中點 \\(M\\) 的 \\(y\\) 坐標。",
+          b: "求垂直平分線 \\(L\\) 的斜率。*(答案四捨五入至二位小數)*",
+          c: "若直線 \\(L\\) 與 \\(x\\) 軸相交於點 \\(R(x_R, 0)\\)，求 \\(x_R\\) 的值。",
+          d: "計算點 \\(R\\) 與點 \\(P\\) 之間的直線距離。*(答案四捨五入至二位小數)*",
+          aSteps: "中點公式：\\(M = \\left(\\frac{-6 + 2}{2}, \\frac{-4 + 8}{2}\right) = (-2, 2)\\)。故中點的 \\(y\\) 坐標為 \\(2\\)。",
+          bSteps: "1. 線段 \\(PQ\\) 的斜率 \\(m_{PQ} = \\frac{8 - (-4)}{2 - (-6)} = \\frac{12}{8} = 1.5\\)。<br>2. 垂直線斜率：\\(m_L = -\\frac{1}{1.5} = -\\frac{2}{3} \\approx -0.67\\)。",
+          cSteps: "直線 \\(L\\) 通過 \\(M(-2,2)\\)，斜率為 \\(-\\frac{2}{3}\\)：<br>\\(\\frac{0 - 2}{x_R - (-2)} = -\\frac{2}{3} \\implies \\frac{-2}{x_R + 2} = -\\frac{2}{3} \\implies x_R + 2 = 3 \\implies x_R = 1\\)。",
+          dSteps: "已知 \\(R(1,0)\\) 及 \\(P(-6, -4)\\)，代入距離公式：\\(RP = \\sqrt{(1 - (-6))^2 + (0 - (-4))^2} = \\sqrt{7^2 + 4^2} = \\sqrt{65} \\approx 8.06\\)。"
+        },
+        29: {
+          title: "題目 29：直角梯形與面積計算 🏗️",
+          scenario: "情境背景：在直角坐標平面上，\\(O(0, 0)\\) 為原點，\\(C\\) 是正 \\(x\\) 軸上的一點。\\(OABC\\) 是一個直角梯形，其中 \\(\\angle ABC = \\angle OCB = 90^\\circ\\) 且 \\(OA = OC\\)。已知點 \\(A\\) 的坐標為 \\((5, -12)\\)。",
+          a: "求線段 \\(OA\\) 的長度（即下底 \\(OC\\) 的長度）。",
+          b: "求頂點 \\(B\\) 的 \\(y\\) 坐標。",
+          c: "求該直角梯形 \\(OABC\\) 的面積。",
+          aSteps: "代入兩點距離公式：\\(OA = \\sqrt{5^2 + (-12)^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13\\)。下底 \\(OC = OA = 13\\)，因此 \\(C\\) 的坐標為 \\((13,0)\\)。",
+          bSteps: "由於 \\(\\angle OCB = 90^\\circ\\)，且 \\(C\\) 位於正 \\(x\\) 軸上，可知邊 \\(CB\\) 是一條垂直線，方程為 \\(x = 13\\)。<br>又因 \\(\\angle ABC = 90^\\circ\\)，可知邊 \\(AB\\) 是一條平行於 \\(x\\) 軸的水平線，方程為 \\(y = y_A = -12\\)。因此 \\(B\\) 的坐標為 \\((13,-12)\\)，其 \\(y\\) 坐標為 \\(-12\\)。",
+          cSteps: "1. 梯形的上底 \\(AB = 13 - 5 = 8\\)；下底 \\(OC = 13\\)；高 \\(BC = 12\\)。<br>2. 面積 \\(= \\frac{(8 + 13) \\times 12}{2} = 21 \\times 6 = 126\\)。"
+        },
+        30: {
+          title: "題目 30：五大核心坐標概念全融合測量綜合題 🌐",
+          scenario: "情境背景：土木工程測量隊在平原上建立坐標系（單位為公里）：<br>1. 航道一號 \\(L_1\\) 通過測量點 \\(A(-2, 1)\\) 及 \\(B(4, 7)\\)。<br>2. 航道二號 \\(L_2\\) 的傾角為 \\(\\theta = 135^\\circ\\)，且通過點 \\(B(4, 7)\\) 及檢測站 \\(C(10, y_C)\\)。<br>3. 巡邏路線 \\(L_3\\) 與航道一號 \\(L_1\\) 互相平行（\\(L_3 \\parallel L_1\\)），且通過監測點 \\(D(1, -6)\\) 及 \\(E(7, y_E)\\)。",
+          a: "求航道一號 \\(L_1\\) 的傾角 \\(\\theta_1\\)（以度數表示）。",
+          b: "利用航道二號 \\(L_2\\) 的傾角 \\(\\theta = 135^\\circ\\)，求檢測站 \\(C\\) 的 \\(y\\) 坐標 \\(y_C\\)。",
+          c: "已知 \\(L_1 \\perp L_2\\)，求點 \\(A(-2, 1)\\) 與點 \\(C(10, 1)\\) 之間的直線距離。",
+          d: "由於巡邏路線 \\(L_3 \\parallel L_1\\)，求監測點 \\(E(7, y_E)\\) 的 \\(y\\) 坐標 \\(y_E\\)。",
+          aSteps: "1. 先求 \\(L_1\\) 的斜率：\\(m_1 = \\frac{7 - 1}{4 - (-2)} = \\frac{6}{6} = 1\\)。<br>2. 傾角公式：\\(\\tan \\theta_1 = m_1 = 1 \\implies \\theta_1 = 45^\\circ\\)。",
+          bSteps: "1. \\(L_2\\) 的斜率為 \\(m_2 = \\tan 135^\\circ = -1\\)。<br>2. 由斜率公式：\\(\\frac{y_C - 7}{10 - 4} = -1 \\implies y_C - 7 = -6 \\implies y_C = 1\\)。",
+          cSteps: "已知 \\(A(-2, 1)\\) 及 \\(C(10, 1)\\)，代入距離公式：\\(AC = \\sqrt{(10 - (-2))^2 + (1 - 1)^2} = \\sqrt{12^2 + 0} = 12\\text{ km}\\)。",
+          dSteps: "1. 因為平行，\\(L_3\\) 的斜率 \\(m_3 = m_1 = 1\\)。<br>2. 由斜率公式：\\(\\frac{y_E - (-6)}{7 - 1} = 1 \\implies \\frac{y_E + 6}{6} = 1 \\implies y_E + 6 = 6 \\implies y_E = 0\\)。"
+        }
+      }
+    },
+    en: {
+      title: "Coordinate Geometry Interactive Quiz",
+      subtitle: "Topic: Coordinate Concepts & Equations of Straight Lines I — Distance, Slope, Inclination, Parallel, Perpendicular",
+      langLabel: "Interface Language / 語言",
+      modeLabel: "Interaction Mode / 模式",
+      startTitle: "Configure Your Quiz Environment",
+      quizModeTitle: "Quiz Mode",
+      quizModeDesc: "Submit all answers at the end for grade and solutions",
+      exModeTitle: "Exercise Mode",
+      exModeDesc: "Instant verification with step-by-step worked steps",
+      startBtn: "Start Quiz ➔",
+      topicLabel: "Topic: Coordinate Geometry I",
+      progressLabel: "Progress",
+      timeLabel: "Time",
+      secLabel: "s",
+      answeredText: "answered",
+      submitSingle: "Verify Answer",
+      finishBtnQuiz: "Submit All Answers",
+      finishBtnEx: "Complete Exercise & View Summary",
+      correct: "✓ Correct! (+1 pt)",
+      incorrect: "✗ Incorrect. Read the worked solution below.",
+      stepsLabel: "Worked Solution:",
+      placeholderText: "Enter your answer",
+      emptyAlert: "Please input your answer first!",
+      restartText: "Restart Quiz 🔄",
+      guideTitle: "Expression Input Guide / 算式輸入指南",
+      guideP: "Students can type direct numerical values or arithmetic expressions (the system will evaluate them automatically). Both values rounded to 2 decimal places and exact surds/trigonometric expressions will be marked fully correct!",
+      guideAlert: "⚠️ Important Rule: Do NOT type '=' or units (such as cm, °, degrees, km). Enter numbers or mathematical expressions only.",
+      thOp: "Operation Category / 數學運算類別",
+      thSy: "Supported Symbol / 支援符號",
+      thEx: "Student Input Example / 學生輸入範例",
+      thRe: "Evaluated Result / 系統解析結果",
+      grades: { good: "Excellent 🌟", nice: "Very Good 👍", ok: "Good OK 👌", tryAgain: "Try Again 💪" },
+      sections: {
+        dist: "Section 1: Distance between 2 points",
+        slope: "Section 2: Slope of two points",
+        inc: "Section 3: Inclination of a line",
+        para: "Section 4: Slope of parallel lines",
+        perp: "Section 5: Slope of perpendicular lines",
+        struct: "Section 6: Integrated Structural Multi-Part Questions"
+      },
+      q: {
+        1: { title: "1. Distance Formula", prompt: "Find the distance between points \\(A(1, -1)\\) and \\(B(13, -6)\\).", label: "Distance = ", steps: "Apply the distance formula:<br>\\(d = \\sqrt{(13 - 1)^2 + (-6 - (-1))^2} = \\sqrt{12^2 + (-5)^2} = \\sqrt{144 + 25} = \\sqrt{169} = 13\\)." },
+        2: { title: "2. Distance Formula", prompt: "Find the distance between points \\(A(-3, 4)\\) and \\(B(3, -2)\\). *(Express in simplified surd or decimals)*", label: "Distance = ", steps: "Apply the distance formula:<br>\\(d = \\sqrt{(3 - (-3))^2 + (-2 - 4)^2} = \\sqrt{6^2 + (-6)^2} = \\sqrt{36 + 36} = \\sqrt{72} = 6\\sqrt{2} \\approx 8.49\\)." },
+        3: { title: "3. Distance Equation", prompt: "The distance between points \\(P(k, 3)\\) and \\(Q(2, -5)\\) is \\(10\\). If \\(k > 0\\), find the value of \\(k\\).", label: "k = ", steps: "Apply the distance formula:<br>\\((k - 2)^2 + (-5 - 3)^2 = 10^2 \\implies (k - 2)^2 + (-8)^2 = 100 \\implies (k - 2)^2 = 36\\).<br>Since \\(k > 0\\), \\(k - 2 = 6 \\implies k = 8\\)." },
+        4: { title: "4. Triangle Perimeter", prompt: "In a rectangular coordinate plane, \\(O(0, 0)\\), \\(A(0, 12)\\), and \\(B(5, 0)\\) are vertices of \\(\\triangle OAB\\). Find the perimeter.", label: "Perimeter = ", steps: "1. Side lengths: \\(OA = 12\\), \\(OB = 5\\).<br>2. Hypotenuse \\(AB = \\sqrt{(5-0)^2 + (0-12)^2} = \\sqrt{25 + 144} = 13\\).<br>3. Perimeter \\(= 12 + 5 + 13 = 30\\)." },
+        5: { title: "5. Equidistant Point", prompt: "Point \\(P(0, y)\\) lies on the \\(y\\)-axis and is equidistant from \\(A(-4, 1)\\) and \\(B(2, 5)\\). Find the value of \\(y\\).", label: "y = ", steps: "1. Equal distance squares: \\(PA^2 = PB^2 \\implies (0 - (-4))^2 + (y - 1)^2 = (0 - 2)^2 + (y - 5)^2\\).<br>2. Expand:<br>\\(16 + y^2 - 2y + 1 = 4 + y^2 - 10y + 25 \\implies 17 - 2y = 29 - 10y\\).<br>3. Solve: \\(8y = 12 \\implies y = 1.5\\)." },
+        6: { title: "6. Slope Calculation", prompt: "Find the slope of the line passing through \\(C(-6, 1)\\) and \\(D(-1, 11)\\).", label: "Slope = ", steps: "Apply slope formula:<br>\\(m = \\frac{11 - 1}{-1 - (-6)} = \\frac{10}{5} = 2\\)." },
+        7: { title: "7. Slope Equation", prompt: "The slope of the line passing through \\(A(1, 3k)\\) and \\(B(2k + 3, -2)\\) is \\(-\\frac{4}{3}\\). Find the value of \\(k\\).", label: "k = ", steps: "1. Apply formula: \\(m = \\frac{-2 - 3k}{(2k+3) - 1} = \\frac{-2 - 3k}{2k + 2} = -\\frac{4}{3}\\).<br>2. Cross-multiply: \\(3(-2 - 3k) = -4(2k + 2) \\implies -6 - 9k = -8k - 8\\).<br>3. Solve: \\(k = 2\\)." },
+        8: { title: "8. Collinear Points", prompt: "If three points \\(R(4, -2)\\), \\(S(-12, 2)\\), and \\(T(k, -4)\\) are collinear, find the value of \\(k\\).", label: "k = ", steps: "1. Calculate slope: \\(m_{RS} = \\frac{2 - (-2)}{-12 - 4} = -\\frac{1}{4}\\).<br>2. Since collinear: \\(m_{ST} = m_{RS} \\implies \\frac{-4 - 2}{k - (-12)} = -\\frac{1}{4} \\implies \\frac{-6}{k + 12} = -\\frac{1}{4}\\).<br>3. Solve: \\(k + 12 = 24 \\implies k = 12\\)." },
+        9: { title: "9. Slope Calculation and Difference", prompt: "Line \\(L_1\\) passes through \\((4, -4)\\) and \\((20, -6)\\); Line \\(L_2\\) passes through \\((-6, -10)\\) and \\((14, -20)\\). Calculate the difference \\((m_1 - m_2)\\).", label: "Difference = ", steps: "1. \\(m_1 = \\frac{-6 - (-4)}{20 - 4} = -0.125\\).<br>2. \\(m_2 = \\frac{-20 - (-10)}{14 - (-6)} = -0.5\\).<br>3. Difference: \\(m_1 - m_2 = -0.125 - (-0.5) = 0.375\\) (or \\(\\frac{3}{8}\\))." },
+        10: { title: "10. Slope and Intercept", prompt: "Line \\(L\\) has a slope of \\(-2\\) and passes through \\(P(2, -12)\\). If \\(L\\) intersects the \\(y\\)-axis at \\((0, c)\\), find the value of \\(c\\).", label: "c = ", steps: "Apply formula: \\(m = \\frac{-12 - c}{2 - 0} = -2 \\implies -12 - c = -4 \\implies c = -8\\)." },
+        11: { title: "11. Inclination of a Line", prompt: "If the slope of a line is \\(1\\), find its inclination \\(\\theta\\) in degrees.", label: "Inclination = ", unit: "°", steps: "Using \\(m = \\tan \\theta\\):<br>\\(\\tan \\theta = 1 \\implies \\theta = 45^\\circ\\)." },
+        12: { title: "12. Inclination of a Line", prompt: "If the inclination of a line is \\(135^\\circ\\), find its slope.", label: "Slope = ", steps: "Using \\(m = \\tan \\theta\\):<br>\\(m = \\tan 135^\\circ = -1\\)." },
+        13: { title: "13. Two Points to Inclination", prompt: "Line \\(L\\) passes through \\(C(-5, -8)\\) and \\(D(-2, -1)\\). Find the inclination \\(\\theta\\) of \\(L\\) (correct to 2 decimal places).", label: "Inclination = ", unit: "°", steps: "1. Slope: \\(m = \\frac{-1 - (-8)}{-2 - (-5)} = \\frac{7}{3}\\).<br>2. Inclination: \\(\\tan \\theta = \\frac{7}{3} \\implies \\theta = \\tan^{-1}\\left(\\frac{7}{3}\\right) \\approx 66.80^\\circ\\)." },
+        14: { title: "14. Inclination of a Line", prompt: "If the inclination of a line is \\(60^\\circ\\), find its slope. *(Input surds or decimals)*", label: "Slope = ", steps: "Using \\(m = \\tan 60^\\circ\\):<br>\\(m = \\sqrt{3} \\approx 1.73\\)." },
+        15: { title: "15. Unknowns and Inclination", prompt: "The line passing through \\(A(2, k)\\) and \\(B(6, 10)\\) has an inclination of \\(45^\\circ\\). Find the value of \\(k\\).", label: "k = ", steps: "1. Slope \\(m = \\tan 45^\\circ = 1\\).<br>2. Formula: \\(\\frac{10 - k}{6 - 2} = 1 \\implies 10 - k = 4 \\implies k = 6\\)." },
+        16: { title: "16. Parallel Lines", prompt: "Line \\(L_1\\) passes through \\((2, 6)\\) and \\((-6, -2)\\). If line \\(L_2\\) is parallel to \\(L_1\\), find the slope of \\(L_2\\).", label: "Slope = ", steps: "1. \\(m_1 = \\frac{6 - (-2)}{2 - (-6)} = 1\\).<br>2. Parallel lines have equal slopes: \\(m_2 = m_1 = 1\\)." },
+        17: { title: "17. Parallel Lines and Coordinates", prompt: "Line \\(L_2\\) passes through \\(C(-4, 10)\\) and \\(D(-14, -10)\\). If \\(L_1 \\parallel L_2\\) and \\(L_1\\) passes through \\(B(10, 12)\\) and \\(A(0, a)\\), find the value of \\(a\\).", label: "a = ", steps: "1. \\(m_2 = \\frac{10 - (-10)}{-4 - (-14)} = 2\\).<br>2. \\(m_1 = m_2 = 2 \\implies \\frac{12 - a}{10 - 0} = 2 \\implies 12 - a = 20 \\implies a = -8\\)." },
+        18: { title: "18. Parallelogram Side Slope", prompt: "The vertices of quadrilateral \\(OBCD\\) are \\(O(0, 0)\\), \\(B(4, 6)\\), \\(C(12, 2)\\), and \\(D(8, -4)\\). Find the slope of the side \\(OB\\).", label: "Slope = ", steps: "Apply slope formula: \\(m_{OB} = \\frac{6 - 0}{4 - 0} = 1.5\\) (or \\(\\frac{3}{2}\\))." },
+        19: { title: "19. Parallel Line and Unknown", prompt: "Line \\(L_1\\) passes through \\((3, k)\\) and \\((7, 11)\\); Line \\(L_2\\) passes through \\((-1, 2)\\) and \\((2, 8)\\). If \\(L_1 \\parallel L_2\\), find the value of \\(k\\).", label: "k = ", steps: "1. \\(m_2 = \\frac{8 - 2}{2 - (-1)} = 2\\).<br>2. \\(m_1 = m_2 = 2 \\implies \\frac{11 - k}{7 - 3} = 2 \\implies 11 - k = 8 \\implies k = 3\\)." },
+        20: { title: "20. Negative Slope & Parallel Line", prompt: "Points \\(A(-2, 6)\\) and \\(B(4, -2)\\) lie on line \\(L_1\\). If \\(L_2 \\parallel L_1\\) and passes through \\((0, 5)\\) and \\((3, y)\\), find the value of \\(y\\).", label: "y = ", steps: "1. \\(m_1 = \\frac{-2 - 6}{4 - (-2)} = -\\frac{4}{3}\\).<br>2. \\(m_2 = m_1 \\implies \\frac{y - 5}{3 - 0} = -\\frac{4}{3} \\implies y - 5 = -4 \\implies y = 1\\)." },
+        21: { title: "21. Perpendicular Lines", prompt: "The slope of line \\(L_1\\) is \\(2.5\\). If line \\(L_2\\) is perpendicular to \\(L_1\\), find the slope of \\(L_2\\).", label: "Slope = ", steps: "Perpendicular relation \\(m_1 \\times m_2 = -1\\):<br>\\(2.5 \\times m_2 = -1 \\implies m_2 = -\\frac{1}{2.5} = -0.4\\) (or \\(-\\frac{2}{5}\\))." },
+        22: { title: "22. Perpendicular Slope Calculation", prompt: "Line \\(L_1\\) passes through \\((2, -6)\\) and \\((12, 14)\\). If line \\(L_2 \\perp L_1\\), find the slope of \\(L_2\\).", label: "Slope = ", steps: "1. \\(m_1 = \\frac{14 - (-6)}{12 - 2} = 2\\).<br>2. \\(m_2 = -\\frac{1}{m_1} = -0.5\\) (or \\(-\\frac{1}{2}\\))." },
+        23: { title: "23. Perpendicular Intercept", prompt: "Line \\(L_1\\) passes through \\(C(2, -6)\\) and \\(D(12, 14)\\). Line \\(L_2\\) intersects the \\(y\\)-axis at \\(A(0, a)\\) and passes through \\(B(12, 4)\\). If \\(L_1 \\perp L_2\\), find the value of \\(a\\).", label: "a = ", steps: "1. \\(m_1 = 2 \\implies m_2 = -0.5\\).<br>2. \\(\\frac{4 - a}{12 - 0} = -0.5 \\implies 4 - a = -6 \\implies a = 10\\)." },
+        24: { title: "24. Perpendicular Triangle Sides", prompt: "In \\(\\triangle ABC\\), \\(A(-6, -2)\\) and \\(B(4, 10)\\). If \\(\\angle ABC = 90^\\circ\\), find the slope of line \\(BC\\). *(Round to 2 decimal places)*", label: "Slope = ", steps: "1. \\(m_{AB} = \\frac{10 - (-2)}{4 - (-6)} = 1.2\\).<br>2. Since \\(AB \\perp BC \\implies m_{BC} = -\\frac{1}{1.2} = -\\frac{5}{6} \\approx -0.83\\)." },
+        25: { title: "25. Intersecting Perpendicular Lines", prompt: "Line \\(L_1\\) passes through \\(P(0, 8)\\) and intersects line \\(L_2\\) at \\(Q(-7, 4)\\). If \\(L_1 \\perp L_2\\) and \\(L_2\\) intersects the \\(y\\)-axis at \\(R(0, y_R)\\), find the value of \\(y_R\\).", label: "yR = ", steps: "1. \\(m_1 = \\frac{4 - 8}{-7 - 0} = \\frac{4}{7}\\).<br>2. \\(m_2 = -\\frac{7}{4} = -1.75\\).<br>3. \\(\\frac{y_R - 4}{0 - (-7)} = -1.75 \\implies y_R - 4 = -12.25 \\implies y_R = -8.25\\)." }
+      },
+      structs: {
+        26: {
+          title: "Question 26: Geometry of Rhombus & Diagonal Properties 💎",
+          scenario: "Scenario: In the rectangular coordinate plane, \\(O(0, 0)\\) is the origin, and \\(C\\) lies on the positive \\(x\\)-axis. Quadrilateral \\(OABC\\) is a rhombus (\\(OA = OC = CB = AB\\)). The coordinates of vertex \\(A\\) are \\((10, 24)\\).",
+          a: "Find the length of segment \\(OA\\) (which is the side length of the rhombus).",
+          b: "Since \\(C\\) lies on the positive \\(x\\)-axis and \\(OC = OA\\), find the \\(x\\)-coordinate of vertex \\(B\\).",
+          c: "Find the slope of diagonal \\(OB\\). *(Round to 2 decimal places)*",
+          d: "Find the length of diagonal \\(OB\\). *(Round to 2 decimal places)*",
+          aSteps: "Using distance formula: \\(OA = \\sqrt{10^2 + 24^2} = \\sqrt{100 + 576} = \\sqrt{676} = 26\\).",
+          bSteps: "Since \\(OC = OA = 26\\), coordinates of \\(C\\) are \\((26, 0)\\).<br>Since \\(AB \\parallel OC\\), coordinates of \\(B\\) are \\((10 + 26, 24) = (36, 24)\\). Thus \\(x = 36\\).",
+          cSteps: "With \\(O(0,0)\\) and \\(B(36, 24)\\): \\(m_{OB} = \\frac{24 - 0}{36 - 0} = \\frac{2}{3} \\approx 0.67\\).",
+          dSteps: "Distance formula: \\(OB = \\sqrt{36^2 + 24^2} = \\sqrt{1296 + 576} = \\sqrt{1872} \\approx 43.27\\)."
+        },
+        27: {
+          title: "Question 27: Right-Angled Triangle, Inclination & Area 📐",
+          scenario: "Scenario: In the rectangular coordinate plane, vertices of a triangle are \\(A(2, 9)\\), \\(B(5, 3)\\), and \\(C(1, 1)\\).",
+          a: "Find the slope \\(m_{AB}\\) of side \\(AB\\).",
+          b: "Find the inclination \\(\\theta_{BC}\\) of line \\(BC\\) in degrees (correct to 2 decimal places).",
+          c: "Given that \\(\\angle ABC = 90^\\circ\\), find the area of \\(\\triangle ABC\\) using the distance formula.",
+          aSteps: "Slope formula: \\(m_{AB} = \\frac{3 - 9}{5 - 2} = \\frac{-6}{3} = -2\\).",
+          bSteps: "\\(m_{BC} = \\frac{1 - 3}{1 - 5} = 0.5\\). From \\(\\tan \\theta_{BC} = 0.5\\), we have \\(\\theta_{BC} = \\tan^{-1}(0.5) \\approx 26.57^\\circ\\).",
+          cSteps: "1. \\(AB = \\sqrt{(5-2)^2 + (3-9)^2} = \\sqrt{45}\\); \\(BC = \\sqrt{(1-5)^2 + (1-3)^2} = \\sqrt{20}\\).<br>2. Area \\(= \\frac{1}{2} \\times \\sqrt{45} \\times \\sqrt{20} = \\frac{1}{2} \\times \\sqrt{900} = 15\\)."
+        },
+        28: {
+          title: "Question 28: Perpendicular Bisector & Axis Intercept ✂️",
+          scenario: "Scenario: Given two points \\(P(-6, -4)\\) and \\(Q(2, 8)\\). Line \\(L\\) is the perpendicular bisector of segment \\(PQ\\).",
+          a: "Find the \\(y\\)-coordinate of the midpoint \\(M\\) of segment \\(PQ\\).",
+          b: "Find the slope of the perpendicular bisector \\(L\\). *(Round to 2 decimal places)*",
+          c: "If line \\(L\\) intersects the \\(x\\)-axis at point \\(R(x_R, 0)\\), find the value of \\(x_R\\).",
+          d: "Calculate the direct distance between points \\(R\\) and \\(P\\). *(Round to 2 decimal places)*",
+          aSteps: "Midpoint formula: \\(M = \\left(\\frac{-6 + 2}{2}, \\frac{-4 + 8}{2}\right) = (-2, 2)\\). Thus \\(y = 2\\).",
+          bSteps: "1. \\(m_{PQ} = \\frac{8 - (-4)}{2 - (-6)} = 1.5\\).<br>2. Perpendicular slope: \\(m_L = -\\frac{1}{1.5} = -\\frac{2}{3} \\approx -0.67\\).",
+          cSteps: "Line \\(L\\) passes through \\(M(-2,2)\\) with slope \\(-\\frac{2}{3}\\):<br>\\(\\frac{0 - 2}{x_R - (-2)} = -\\frac{2}{3} \\implies x_R + 2 = 3 \\implies x_R = 1\\).",
+          dSteps: "With \\(R(1,0)\\) and \\(P(-6, -4)\\): \\(RP = \\sqrt{(1 - (-6))^2 + (0 - (-4))^2} = \\sqrt{7^2 + 4^2} = \\sqrt{65} \\approx 8.06\\)."
+        },
+        29: {
+          title: "Question 29: Right Trapezium & Area Calculation 🏗️",
+          scenario: "Scenario: In the rectangular coordinate plane, \\(O(0, 0)\\) is the origin, and \\(C\\) lies on the positive \\(x\\)-axis. \\(OABC\\) is a right trapezium where \\(\\angle ABC = \\angle OCB = 90^\\circ\\) and \\(OA = OC\\). Point \\(A\\) is \\((5, -12)\\).",
+          a: "Find the length of segment \\(OA\\) (which is the length of the base \\(OC\\)).",
+          b: "Find the \\(y\\)-coordinate of vertex \\(B\\).",
+          c: "Find the area of the right-angled trapezium \\(OABC\\).",
+          aSteps: "Distance formula: \\(OA = \\sqrt{5^2 + (-12)^2} = \\sqrt{169} = 13\\). Thus base \\(OC = 13\\), and \\(C(13,0)\\).",
+          bSteps: "Since \\(\\angle OCB = 90^\\circ\\), side \\(CB\\) is vertical: \\(x = 13\\).<br>Since \\(\\angle ABC = 90^\\circ\\), side \\(AB\\) is horizontal: \\(y = -12\\). Thus \\(B(13,-12)\\), so \\(y = -12\\).",
+          cSteps: "1. Upper base \\(AB = 13 - 5 = 8\\); lower base \\(OC = 13\\); height \\(BC = 12\\).<br>2. Area \\(= \\frac{(8 + 13) \\times 12}{2} = 21 \\times 6 = 126\\)."
+        },
+        30: {
+          title: "Question 30: Integrated Geometrical Surveying Challenge 🌐",
+          scenario: "Scenario: A surveying team establishes a coordinate system (in km):<br>1. Runway \\(L_1\\) passes through measurement points \\(A(-2, 1)\\) and \\(B(4, 7)\\).<br>2. Runway \\(L_2\\) has an inclination of \\(\\theta = 135^\\circ\\) and passes through point \\(B(4, 7)\\) and station \\(C(10, y_C)\\).<br>3. Patrol Route \\(L_3 \\parallel L_1\\) and passes through monitoring points \\(D(1, -6)\\) and \\(E(7, y_E)\\).",
+          a: "Find the inclination \\(\\theta_1\\) of Runway \\(L_1\\) in degrees.",
+          b: "Using the inclination \\(\\theta = 135^\\circ\\) of \\(L_2\\), find the \\(y\\)-coordinate \\(y_C\\) of station \\(C\\).",
+          c: "Given that \\(L_1 \\perp L_2\\), find the direct distance between point \\(A(-2, 1)\\) and point \\(C(10, 1)\\).",
+          d: "Since Patrol Route \\(L_3 \\parallel L_1\\), find the \\(y\\)-coordinate \\(y_E\\) of monitoring point \\(E\\).",
+          aSteps: "1. Slope of \\(L_1\\): \\(m_1 = \\frac{7 - 1}{4 - (-2)} = 1\\).<br>2. \\(\\tan \\theta_1 = 1 \\implies \\theta_1 = 45^\\circ\\).",
+          bSteps: "1. Slope of \\(L_2\\) is \\(m_2 = \\tan 135^\\circ = -1\\).<br>2. Slope formula: \\(\\frac{y_C - 7}{10 - 4} = -1 \\implies y_C - 7 = -6 \\implies y_C = 1\\).",
+          cSteps: "Distance formula: \\(AC = \\sqrt{(10 - (-2))^2 + (1 - 1)^2} = \\sqrt{12^2 + 0} = 12\\text{ km}\\).",
+          dSteps: "1. Since parallel, \\(m_3 = m_1 = 1\\).<br>2. Slope formula: \\(\\frac{y_E - (-6)}{7 - 1} = 1 \\implies y_E + 6 = 6 \\implies y_E = 0\\)."
+        }
+      }
+    }
+  };
+
+  /* ----------------------------------------------------
+     3. 運算狀態變數與安全數學解析引擎 (Robust Safe Parser)
+     ---------------------------------------------------- */
+  let currentLang = 'zh';
+  let currentMode = 'quiz';
+  let timerInterval = null;
+  let secondsElapsed = 0;
+  let score = 0;
+  let answeredQuestions = new Set();
+
+  function evaluateMathExpression(raw, maxBoundary) {
+    if (!raw) return null;
+    let s = raw.toString().trim()
+      .replace(/,/g, '')
+      .replace(/\$/g, '')
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/−/g, '-')
+      .replace(/（/g, '(')
+      .replace(/）/g, ')')
+      .replace(/！/g, '!')
+      .toLowerCase();
+
+    let pos = 0;
+    function peek() { return s.charAt(pos); }
+    function consume() { return s.charAt(pos++); }
+
+    function parsePrimary() {
+      // 括號處理
+      if (peek() === '(') {
+        consume();
+        let val = parseExpression();
+        if (peek() === ')') consume();
+        return val;
+      }
+      // 平方根 sqrt(x)
+      if (s.substring(pos).startsWith('sqrt(')) {
+        pos += 5;
+        let val = parseExpression();
+        if (peek() === ')') consume();
+        return Math.sqrt(val);
+      }
+      // 正切函數 tan(x) - 自動以角度制轉換為弧度
+      if (s.substring(pos).startsWith('tan(')) {
+        pos += 4;
+        let val = parseExpression();
+        if (peek() === ')') consume();
+        let rad = val * Math.PI / 180;
+        return Math.tan(rad);
+      }
+      // 反正切函數 atan(x) - 自動將弧度轉為角度 (度數)
+      if (s.substring(pos).startsWith('atan(')) {
+        pos += 5;
+        let val = parseExpression();
+        if (peek() === ')') consume();
+        return Math.atan(val) * 180 / Math.PI;
+      }
+      // 數值提取 (支援正負數與小數)
+      let start = pos;
+      if (peek() === '-') { consume(); }
+      while (/[0-9.]/.test(peek())) { consume(); }
+      let numStr = s.substring(start, pos);
+      if (numStr === "" || numStr === "-") return null;
+      return parseFloat(numStr);
+    }
+
+    function parsePostfix() {
+      let val = parsePrimary();
+      if (val === null) return null;
+
+      // 支援階乘 !
+      if (peek() === '!') {
+        consume();
+        if (!Number.isInteger(val) || val < 0) return NaN;
+        if (val === 0 || val === 1) return 1;
+        let res = 1;
+        for (let i = 2; i <= val; i++) {
+          res *= i;
+          if (!Number.isFinite(res) || res > maxBoundary) return Infinity;
+        }
+        val = res;
+      }
+      // 支援百分比 %
+      if (peek() === '%') {
+        consume();
+        val = val / 100.0;
+      }
+      return val;
+    }
+
+    function parsePower() {
+      let val = parsePostfix();
+      if (val === null) return null;
+      if (peek() === '^') {
+        consume();
+        let exp = parsePower(); // 次方具有右結合性
+        val = Math.pow(val, exp);
+      }
+      return val;
+    }
+
+    function parseMulDiv() {
+      let val = parsePower();
+      if (val === null) return null;
+      while (peek() === '*' || peek() === '/') {
+        let op = consume();
+        let next = parsePower();
+        if (op === '*') val *= next;
+        else val /= next;
+      }
+      return val;
+    }
+
+    function parseExpression() {
+      let val = parseMulDiv();
+      if (val === null) return null;
+      while (peek() === '+' || peek() === '-') {
+        let op = consume();
+        let next = parseMulDiv();
+        if (op === '+') val += next;
+        else val -= next;
+      }
+      return val;
+    }
+
+    try {
+      let result = parseExpression();
+      if (pos < s.length) return null; // 存在未識別語法
+      return result;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isAnswerCorrect(qKey, rawInput) {
+    const target = quizAnswers[qKey];
+    const targetNum = Number(target);
+    const maxBoundary = Math.max(1e15, Math.abs(targetNum) * 1e6);
+    const evaluated = evaluateMathExpression(rawInput, maxBoundary);
+    
+    if (evaluated === null || Number.isNaN(evaluated) || !Number.isFinite(evaluated)) {
+      return false; // 語法錯誤或計算溢出，直接判定錯誤且不彈出警示窗
+    }
+    
+    // 支援高精準兩位小數與根式雙向容差判定 (<= 0.02 確保 8.49 與 sqrt(72) 均能滿分通過)
+    return Math.abs(evaluated - targetNum) <= 0.02;
+  }
+
+  /* ----------------------------------------------------
+     4. 互動控制與頁面切換 (Page Controls)
+     ---------------------------------------------------- */
+  function selectLang(lang) {
+    document.getElementById('lang-card-zh').classList.remove('active');
+    document.getElementById('lang-card-en').classList.remove('active');
+    document.getElementById(`lang-card-${lang}`).classList.add('active');
+    currentLang = lang;
+    updateStaticTexts();
+  }
+
+  function selectMode(mode) {
+    document.getElementById('mode-card-quiz').classList.remove('active');
+    document.getElementById('mode-card-exercise').classList.remove('active');
+    document.getElementById(`mode-card-${mode}`).classList.add('active');
+    currentMode = mode;
+  }
+
+  function updateStaticTexts() {
+    const t = i18n[currentLang];
+    document.getElementById('ui-title').textContent = t.title;
+    document.getElementById('ui-subtitle').textContent = t.subtitle;
+    document.getElementById('lbl-lang-label').textContent = t.langLabel;
+    document.getElementById('lbl-mode-label').textContent = t.modeLabel;
+    document.getElementById('lbl-start-title').textContent = t.startTitle;
+    document.getElementById('ui-topic').textContent = t.topicLabel;
+    
+    document.getElementById('opt-quiz-title').textContent = t.quizModeTitle;
+    document.getElementById('opt-quiz-desc').textContent = t.quizModeDesc;
+    document.getElementById('opt-ex-title').textContent = t.exModeTitle;
+    document.getElementById('opt-ex-desc').textContent = t.exModeDesc;
+    document.getElementById('lbl-start-btn-text').textContent = t.startBtn;
+
+    document.getElementById('guide-box-title').textContent = t.guideTitle;
+    document.getElementById('guide-box-p').textContent = t.guideP;
+    document.getElementById('guide-rule-alert').innerHTML = t.guideAlert;
+    document.getElementById('guide-th-operation').textContent = t.thOp;
+    document.getElementById('guide-th-symbol').textContent = t.thSy;
+    document.getElementById('guide-th-example').textContent = t.thEx;
+    document.getElementById('guide-th-result').textContent = t.thRe;
+
+    document.getElementById('finish-btn').textContent = currentMode === 'quiz' ? t.finishBtnQuiz : t.finishBtnEx;
+    document.getElementById('mode-badge').textContent = currentMode === 'quiz' ? t.quizModeTitle : t.exModeTitle;
+  }
+
+  function startQuiz() {
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'block';
+
+    updateStaticTexts();
+    renderAllQuestions();
+    updateProgressDisplay();
+
+    secondsElapsed = 0;
+    updateTimerDisplay();
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      secondsElapsed++;
+      updateTimerDisplay();
+    }, 1000);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateTimerDisplay() {
+    const t = i18n[currentLang];
+    document.getElementById('timer-display').textContent = `${t.timeLabel}: ${secondsElapsed}${t.secLabel}`;
+  }
+
+  function updateProgressDisplay() {
+    const t = i18n[currentLang];
+    document.getElementById('progress-display').textContent = 
+      `${t.progressLabel}: ${answeredQuestions.size} / ${totalPoints} ${t.answeredText}`;
+  }
+
+  /* ----------------------------------------------------
+     5. 題目渲染生成 (動態繪製所有短題及 Q26-Q30 SVG)
+     ---------------------------------------------------- */
+  function renderAllQuestions() {
+    const t = i18n[currentLang];
+    const wrapper = document.getElementById('questions-wrapper');
+    wrapper.innerHTML = '';
+
+    // Q1 - Q25 基礎短題 (分 5 大板塊，每板塊 5 題)
+    const sectionKeys = ['dist', 'slope', 'inc', 'para', 'perp'];
+    const sectionIndexes = [1, 6, 11, 16, 21];
+
+    sectionKeys.forEach((secKey, secIdx) => {
+      const secHeader = document.createElement('div');
+      secHeader.className = 'section-title';
+      secHeader.innerHTML = `<span>📌</span> <span>${t.sections[secKey]}</span>`;
+      wrapper.appendChild(secHeader);
+
+      const startIdx = sectionIndexes[secIdx];
+      for (let i = startIdx; i < startIdx + 5; i++) {
+        const qData = t.q[i];
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-card-${i}`;
+
+        card.innerHTML = `
+          <div class="q-header">${qData.title}</div>
+          <p style="margin-bottom: 12px; font-size: 0.95rem;">${qData.prompt}</p>
+          <div class="input-row">
+            <label style="font-weight: 500; font-size: 0.95rem;">${qData.label}</label>
+            <input type="text" id="ans${i}" placeholder="${t.placeholderText}" oninput="registerInput('${i}')">
+            <span>${qData.unit || ''}</span>
+            <button class="check-btn" id="btn${i}" style="${currentMode === 'quiz' ? 'display:none;' : ''}" onclick="submitIndividual('${i}', 'ans${i}', 'feedback${i}', 'steps${i}', 'btn${i}')">${t.submitSingle}</button>
+          </div>
+          <div id="feedback${i}" class="feedback"></div>
+          <div id="steps${i}" class="steps-box">
+            <div class="steps-title">${t.stepsLabel}</div>
+            <div>${qData.steps}</div>
+          </div>
+        `;
+        wrapper.appendChild(card);
+      }
+    });
+
+    // Q26 - Q30 綜合結構化大題 (配專屬幾何 SVG 圖形)
+    const structHeader = document.createElement('div');
+    structHeader.className = 'section-title';
+    structHeader.innerHTML = `<span>🧩</span> <span>${t.sections.struct}</span>`;
+    wrapper.appendChild(structHeader);
+
+    for (let qNum = 26; qNum <= 30; qNum++) {
+      const qData = t.structs[qNum];
+      const card = document.createElement('div');
+      card.className = 'question-card';
+      card.id = `q-card-${qNum}`;
+
+      let partsHtml = '';
+      const partLetters = qNum === 27 || qNum === 29 ? ['a', 'b', 'c'] : ['a', 'b', 'c', 'd'];
+      
+      partLetters.forEach(letter => {
+        const id = `${qNum}${letter}`;
+        partsHtml += `
+          <div class="sub-part-container">
+            <div class="sub-part-prompt">${qData[letter]}</div>
+            <div class="input-row">
+              <label style="font-weight: 500; font-size: 0.95rem;">(${letter}) </label>
+              <input type="text" id="ans${id}" placeholder="${t.placeholderText}" oninput="registerInput('${id}')">
+              <button class="check-btn" id="btn${id}" style="${currentMode === 'quiz' ? 'display:none;' : ''}" onclick="submitIndividual('${id}', 'ans${id}', 'feedback${id}', 'steps${id}', 'btn${id}')">${t.submitSingle}</button>
+            </div>
+            <div id="feedback${id}" class="feedback"></div>
+            <div id="steps${id}" class="steps-box">
+              <div class="steps-title">${t.stepsLabel}</div>
+              <div>${qData[`${letter}Steps`]}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      // 幾何 SVG 圖形 (自適應且具備防重疊安全外邊距)
+      let svgHtml = '';
+      if (qNum === 26) {
+        svgHtml = `
+          <svg class="svg-container" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="180" x2="300" y2="180" stroke="#cbd5e1" stroke-width="2" />
+            <line x1="40" y1="20" x2="40" y2="200" stroke="#cbd5e1" stroke-width="2" />
+            <polygon points="300,177 305,180 300,183" fill="#cbd5e1" />
+            <polygon points="37,20 40,15 43,20" fill="#cbd5e1" />
+            <!-- 菱形 OABC -->
+            <polygon points="40,180 100,60 256,60 196,180" fill="none" stroke="#2563eb" stroke-width="2.5" />
+            <!-- 對角線 OB -->
+            <line x1="40" y1="180" x2="256" y2="60" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4" />
+            <!-- 頂點標籤 -->
+            <text x="35" y="195" font-size="12" fill="#0f172a" text-anchor="end">O (0,0)</text>
+            <text x="90" y="50" font-size="12" fill="#0f172a" text-anchor="end">A (10, 24)</text>
+            <text x="266" y="50" font-size="12" fill="#0f172a" text-anchor="start">B</text>
+            <text x="206" y="195" font-size="12" fill="#0f172a" text-anchor="start">C</text>
+            <text x="295" y="195" font-size="11" fill="#64748b">x</text>
+            <text x="25" y="25" font-size="11" fill="#64748b">y</text>
+          </svg>
+        `;
+      } else if (qNum === 27) {
+        svgHtml = `
+          <svg class="svg-container" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="180" x2="300" y2="180" stroke="#cbd5e1" stroke-width="1.5" />
+            <line x1="40" y1="20" x2="40" y2="200" stroke="#cbd5e1" stroke-width="1.5" />
+            <!-- 直角三角形 ABC -->
+            <polygon points="60,160 140,120 80,40" fill="none" stroke="#2563eb" stroke-width="2.5" />
+            <path d="M 128,114 L 122,126 L 134,132" fill="none" stroke="#ef4444" stroke-width="1.5" />
+            <text x="50" y="170" font-size="12" fill="#0f172a" text-anchor="end">C (1,1)</text>
+            <text x="155" y="125" font-size="12" fill="#0f172a" text-anchor="start">B (5,3)</text>
+            <text x="80" y="30" font-size="12" fill="#0f172a" text-anchor="middle">A (2,9)</text>
+          </svg>
+        `;
+      } else if (qNum === 28) {
+        svgHtml = `
+          <svg class="svg-container" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="150" x2="300" y2="150" stroke="#cbd5e1" stroke-width="1.5" />
+            <line x1="60" y1="190" x2="220" y2="70" stroke="#2563eb" stroke-width="2.5" />
+            <circle cx="60" cy="190" r="4" fill="#2563eb" />
+            <circle cx="220" cy="70" r="4" fill="#2563eb" />
+            <line x1="80" y1="90" x2="260" y2="180" stroke="#059669" stroke-width="2" stroke-dasharray="4,4" />
+            <circle cx="140" cy="130" r="4" fill="#ef4444" />
+            <circle cx="200" cy="150" r="4" fill="#059669" />
+            <text x="50" y="195" font-size="12" fill="#0f172a">P (-6, -4)</text>
+            <text x="230" y="70" font-size="12" fill="#0f172a">Q (2, 8)</text>
+            <text x="140" y="120" font-size="11" fill="#ef4444" text-anchor="middle">M (-2, 2)</text>
+            <text x="200" y="142" font-size="11" fill="#059669" text-anchor="middle">R (1, 0)</text>
+            <text x="270" y="190" font-size="12" fill="#059669">L</text>
+          </svg>
+        `;
+      } else if (qNum === 29) {
+        svgHtml = `
+          <svg class="svg-container" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="50" x2="300" y2="50" stroke="#cbd5e1" stroke-width="1.5" />
+            <line x1="40" y1="20" x2="40" y2="200" stroke="#cbd5e1" stroke-width="1.5" />
+            <polygon points="40,50 196,50 196,170 100,170" fill="none" stroke="#2563eb" stroke-width="2.5" />
+            <path d="M 184,50 L 184,62 L 196,62" fill="none" stroke="#ef4444" stroke-width="1.5" />
+            <path d="M 184,170 L 184,158 L 196,158" fill="none" stroke="#ef4444" stroke-width="1.5" />
+            <text x="25" y="45" font-size="12" fill="#0f172a">O (0,0)</text>
+            <text x="206" y="45" font-size="12" fill="#0f172a">C</text>
+            <text x="206" y="180" font-size="12" fill="#0f172a">B</text>
+            <text x="90" y="185" font-size="12" fill="#0f172a">A (5, -12)</text>
+          </svg>
+        `;
+      } else if (qNum === 30) {
+        svgHtml = `
+          <svg class="svg-container" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="180" x2="300" y2="180" stroke="#cbd5e1" stroke-width="1.5" />
+            <line x1="20" y1="170" x2="200" y2="10" stroke="#2563eb" stroke-width="2.5" />
+            <line x1="120" y1="10" x2="280" y2="170" stroke="#dc2626" stroke-width="2" />
+            <line x1="80" y1="200" x2="240" y2="40" stroke="#059669" stroke-width="2" stroke-dasharray="4,4" />
+            <circle cx="40" cy="150" r="4" fill="#2563eb" />
+            <circle cx="160" cy="30" r="4" fill="#2563eb" />
+            <circle cx="280" cy="150" r="4" fill="#dc2626" />
+            <circle cx="100" cy="180" r="4" fill="#059669" />
+            <circle cx="220" cy="60" r="4" fill="#059669" />
+            <text x="30" y="140" font-size="11" fill="#0f172a">A (-2,1)</text>
+            <text x="160" y="20" font-size="11" fill="#0f172a" text-anchor="middle">B (4,7)</text>
+            <text x="290" y="145" font-size="11" fill="#0f172a">C (10,yC)</text>
+            <text x="90" y="195" font-size="11" fill="#0f172a">D (1,-6)</text>
+            <text x="230" y="55" font-size="11" fill="#0f172a">E (7,yE)</text>
+            <text x="185" y="15" font-size="11" fill="#2563eb">L1</text>
+            <text x="270" y="165" font-size="11" fill="#dc2626">L2</text>
+            <text x="230" y="35" font-size="11" fill="#059669">L3</text>
+          </svg>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="q-header">${qData.title}</div>
+        <div class="scenario-header">${qData.scenario}</div>
+        ${svgHtml}
+        ${partsHtml}
+      `;
+      wrapper.appendChild(card);
+    }
+
+    triggerMathRender();
+  }
+
+  function registerInput(qKey) {
+    if (currentMode === 'quiz') {
+      const val = document.getElementById(`ans${qKey}`).value.trim();
+      if (val !== "") {
+        answeredQuestions.add(qKey);
+      } else {
+        answeredQuestions.delete(qKey);
+      }
+      updateProgressDisplay();
+    }
+  }
+
+  /* 單題即時批改 (練習模式) */
+  function submitIndividual(qKey, inputId, feedbackId, stepsId, btnId) {
+    const t = i18n[currentLang];
+    const inputEl = document.getElementById(inputId);
+    const userVal = inputEl.value.trim();
+
+    if (!userVal) {
+      alert(t.emptyAlert);
+      return;
+    }
+
+    inputEl.disabled = true;
+    document.getElementById(btnId).disabled = true;
+
+    const isCorrect = isAnswerCorrect(qKey, userVal);
+    const fbEl = document.getElementById(feedbackId);
+    const stepsEl = document.getElementById(stepsId);
+
+    if (isCorrect) {
+      fbEl.className = 'feedback correct';
+      fbEl.textContent = t.correct;
+      score++;
+    } else {
+      fbEl.className = 'feedback incorrect';
+      fbEl.textContent = `${t.incorrect} (正確數值 / Correct Answer: ${quizAnswers[qKey]})`;
+    }
+    stepsEl.style.display = 'block';
+
+    answeredQuestions.add(qKey);
+    updateProgressDisplay();
+
+    if (answeredQuestions.size === totalPoints) {
+      document.getElementById('finish-btn').disabled = false;
+    }
+    triggerMathRender();
+  }
+
+  /* 全卷批改與結算 (測驗模式 / 完成練習) */
+  function finishQuiz() {
+    clearInterval(timerInterval);
+    const t = i18n[currentLang];
+
+    if (currentMode === 'quiz') {
+      score = 0;
+      questionKeys.forEach(k => {
+        const inputEl = document.getElementById(`ans${k}`);
+        const userVal = inputEl.value.trim();
+        inputEl.disabled = true;
+
+        const isCorrect = isAnswerCorrect(k, userVal);
+        const fbEl = document.getElementById(`feedback${k}`);
+        const stepsEl = document.getElementById(`steps${k}`);
+
+        if (isCorrect) {
+          fbEl.className = 'feedback correct';
+          fbEl.textContent = t.correct;
+          score++;
+        } else {
+          fbEl.className = 'feedback incorrect';
+          fbEl.textContent = `${t.incorrect} (正確數值 / Correct Answer: ${quizAnswers[k]})`;
+        }
+        stepsEl.style.display = 'block';
+      });
+      triggerMathRender();
+    }
+
+    const finishBtn = document.getElementById('finish-btn');
+    finishBtn.disabled = true;
+    finishBtn.style.opacity = '0.5';
+
+    const pct = (score / totalPoints) * 100;
+    let gradeWord = "";
+    let bannerStyle = "";
+
+    if (pct === 100) {
+      gradeWord = t.grades.good;
+      bannerStyle = "banner-good";
+    } else if (pct >= 75) {
+      gradeWord = t.grades.nice;
+      bannerStyle = "banner-nice";
+    } else if (pct >= 40) {
+      gradeWord = t.grades.ok;
+      bannerStyle = "banner-ok";
+    } else {
+      gradeWord = t.grades.tryAgain;
+      bannerStyle = "banner-try";
+    }
+
+    const banner = document.getElementById('score-banner');
+    banner.className = bannerStyle;
+    banner.innerHTML = `
+      <div style="font-size: 1.4rem; margin-bottom: 6px;">${gradeWord}</div>
+      <div style="font-size: 1rem; font-weight: 500;">
+        ${currentLang === 'zh' ? '總得分' : 'Final Score'}: ${score} / ${totalPoints} (${pct.toFixed(1)}%) | 
+        ${currentLang === 'zh' ? '耗用時間' : 'Time'}: ${secondsElapsed}${t.secLabel}
+      </div>
+      <div>
+        <button class="restart-btn" onclick="restartQuiz()">${t.restartText}</button>
+      </div>
+    `;
+    banner.style.display = 'block';
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* 重新測驗與重設 (Reset State) */
+  function restartQuiz() {
+    clearInterval(timerInterval);
+    secondsElapsed = 0;
+    score = 0;
+    answeredQuestions.clear();
+
+    document.getElementById('score-banner').style.display = 'none';
+    document.getElementById('quiz-screen').style.display = 'none';
+
+    const finishBtn = document.getElementById('finish-btn');
+    finishBtn.disabled = false;
+    finishBtn.style.opacity = '1';
+
+    document.getElementById('start-screen').style.display = 'block';
+  }
+
+  function triggerMathRender() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateStaticTexts();
+    triggerMathRender();
+  });
+</script>
+</body>
+</html>
